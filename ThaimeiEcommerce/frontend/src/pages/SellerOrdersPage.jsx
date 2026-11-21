@@ -3,7 +3,7 @@ import { ClipboardList, RefreshCw } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import SellerSectionNav from "../components/SellerSectionNav";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const SELLER_STATUS_TRANSITIONS = {
   PLACED: ["CONFIRMED", "REJECTED"],
   CONFIRMED: ["PACKED"]
@@ -69,8 +69,7 @@ export default function SellerOrdersPage() {
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [savingOrderId, setSavingOrderId] = useState(null);
   const [statusDrafts, setStatusDrafts] = useState({});
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     loadSellerStores();

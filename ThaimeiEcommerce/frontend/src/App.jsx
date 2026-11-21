@@ -14,6 +14,7 @@ import ProductDetailPage from "./pages/ProductDetailPage";
 import ProductsPage from "./pages/ProductsPage";
 import ProfilePage from "./pages/ProfilePage";
 import SellerAreaPage from "./pages/SellerAreaPage";
+import DeliveryPartnerHomePage from "./pages/DeliveryPartnerHomePage";
 
 export default function App() {
   const [session, setSession] = useState(() => loadSession());
@@ -25,6 +26,8 @@ export default function App() {
       <Route path="/admin-login" element={<AuthPage mode="admin" onSession={setSession} />} />
       <Route path="/seller-login" element={<AuthPage mode="seller" onSession={setSession} />} />
       <Route path="/seller-signup" element={<AuthPage mode="seller-signup" onSession={setSession} />} />
+      <Route path="/delivery-login" element={<AuthPage mode="delivery" onSession={setSession} />} />
+      <Route path="/delivery-signup" element={<AuthPage mode="delivery-signup" onSession={setSession} />} />
       <Route element={<AppShell session={session} onLogout={() => setSession(null)} />}>
         <Route path="/" element={<HomePage session={session} />} />
         <Route path="/products" element={<ProductsPage session={session} />} />
@@ -66,6 +69,14 @@ export default function App() {
           element={
             <ProtectedRoute session={session} sellerOnly>
               <SellerAreaPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/delivery"
+          element={
+            <ProtectedRoute session={session} deliveryPartnerOnly>
+              <DeliveryPartnerHomePage session={session} />
             </ProtectedRoute>
           }
         />

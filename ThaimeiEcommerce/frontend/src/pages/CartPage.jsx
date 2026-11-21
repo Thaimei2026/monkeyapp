@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { CreditCard, Minus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import PaymentCheckout from "../components/PaymentCheckout";
-import { api, paymentIntentIdFromClientSecret } from "../lib/api";
+import { api, paymentIntentIdFromClientSecret, rememberRecentPaymentId } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const quantityActions = {
   INCREASE: "INCREASE",
   DECREASE: "DECREASE"
@@ -17,8 +17,7 @@ export default function CartPage() {
   const [removingItemId, setRemovingItemId] = useState(null);
   const [quantityBusyItemId, setQuantityBusyItemId] = useState(null);
   const [checkoutSession, setCheckoutSession] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
   const items = useMemo(() => {
     const productMatches = products.reduce((matches, product) => {
       const keys = [
@@ -90,9 +89,12 @@ export default function CartPage() {
         throw new Error("Checkout did not return a payment client secret.");
       }
 
+      const paymentId = paymentIntentIdFromClientSecret(clientSecret);
+      rememberRecentPaymentId(paymentId);
+
       setCheckoutSession({
         clientSecret,
-        paymentId: paymentIntentIdFromClientSecret(clientSecret)
+        paymentId
       });
       setNotice("Order created. Complete the payment to confirm it.");
     } catch (err) {
@@ -193,7 +195,7 @@ export default function CartPage() {
       </div>
 
       {error && <ErrorBanner message={error} />}
-      {notice && <div className="banner success">{notice}</div>}
+      {notice && <div className="banner success" role="status">{notice}</div>}
       {loading && <LoadingBlock label="Loading cart" />}
       {!loading && !items.length && <EmptyState title="Cart is empty" text="Add a product and it will show up here." />}
 

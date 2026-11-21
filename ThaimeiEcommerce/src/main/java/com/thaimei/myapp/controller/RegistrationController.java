@@ -29,8 +29,7 @@ public class RegistrationController {
     public RegistrationController(UserService userService,RegistrationService registrationService, JwtUtil jwtUtil, AuthenticationManager authenticationManager) {
         this.registrationService = registrationService;
         this.jwtUtil = jwtUtil;
-        this.authenticationManager = authenticationManager;
-        
+        this.authenticationManager = authenticationManager;   
     }
    
     @PostMapping("/signup")

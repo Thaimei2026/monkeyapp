@@ -3,7 +3,7 @@ import { Power, RefreshCw, Store } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import SellerSectionNav from "../components/SellerSectionNav";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const businessTypes = ["RETAIL", "INDIVIDUAL"];
 const initialStoreForm = {
   storeName: "",
@@ -30,8 +30,7 @@ export default function SellerDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [busyStore, setBusyStore] = useState(false);
   const [busyStoreStatusId, setBusyStoreStatusId] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     loadStores();

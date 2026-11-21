@@ -1,6 +1,7 @@
 package com.thaimei.myapp.controller.sellers;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,7 +23,8 @@ import com.thaimei.myapp.dto.JwtResponse;
 public class SellerLoginController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
-
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
     public SellerLoginController (AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil  = jwtUtil;
@@ -49,7 +51,7 @@ public class SellerLoginController {
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         Long userId = userDetails.getId();
-        String token = jwtUtil.generateToken(String.valueOf(userId), 3600000L);
+        String token = jwtUtil.generateToken(String.valueOf(userId), jwtExpiration);
         return ResponseEntity.ok(new JwtResponse(token, sellersLoginDto.getSellersName()));
     }
     

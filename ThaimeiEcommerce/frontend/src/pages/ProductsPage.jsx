@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Plus, RefreshCw, Search, Store, X } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const fallbackImages = [
   "https://images.unsplash.com/photo-1523381294911-8d3cead13475?auto=format&fit=crop&w=900&q=80",
   "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=900&q=80",
@@ -24,8 +24,7 @@ export default function ProductsPage({ session }) {
   const [loading, setLoading] = useState(true);
   const [storeLoading, setStoreLoading] = useState(false);
   const [addingId, setAddingId] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     loadProducts();

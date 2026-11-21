@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LockKeyhole, ShieldCheck, Store, UserPlus } from "lucide-react";
+import { Bike, LockKeyhole, ShieldCheck, Store, UserPlus } from "lucide-react";
 import { api, landingPath } from "../lib/api";
 import { ErrorBanner } from "../components/StateBlocks";
 
@@ -39,6 +39,20 @@ const authCopy = {
     subtitle: "Create a seller account before registering stores and products.",
     heading: "Seller sign up",
     icon: UserPlus
+  },
+  delivery: {
+    pill: "Delivery partner access",
+    title: "Ready for your next delivery",
+    subtitle: "Sign in to your Thaimei delivery partner account.",
+    heading: "Delivery partner sign in",
+    icon: Bike
+  },
+  "delivery-signup": {
+    pill: "Delivery partner access",
+    title: "Join the delivery team",
+    subtitle: "Create a delivery partner account to get started.",
+    heading: "Delivery partner sign up",
+    icon: UserPlus
   }
 };
 
@@ -56,7 +70,9 @@ export default function AuthPage({ mode, onSession }) {
   const isAdmin = mode === "admin";
   const isSeller = mode === "seller";
   const isSellerSignup = mode === "seller-signup";
-  const isRegistration = isSignup || isSellerSignup;
+  const isDelivery = mode === "delivery";
+  const isDeliverySignup = mode === "delivery-signup";
+  const isRegistration = isSignup || isSellerSignup || isDeliverySignup;
   const copy = authCopy[mode] || authCopy.login;
   const Icon = copy.icon;
 
@@ -65,15 +81,22 @@ export default function AuthPage({ mode, onSession }) {
     setError("");
     setBusy(true);
     try {
-      const session = isSellerSignup
-        ? await api.sellerSignup(form.username, form.email, form.password, form.confirm)
-        : isSignup
-        ? await api.signup(form.username, form.email, form.password, form.confirm)
-        : isSeller
-          ? await api.sellerLogin(form.username, form.password)
-        : isAdmin
-          ? await api.adminLogin(form.username, form.password)
-          : await api.login(form.username, form.password);
+      let session;
+      if (isDeliverySignup) {
+        session = await api.deliveryPartnerSignup(form.username, form.email, form.password, form.confirm);
+      } else if (isDelivery) {
+        session = await api.deliveryPartnerLogin(form.username, form.password);
+      } else if (isSellerSignup) {
+        session = await api.sellerSignup(form.username, form.email, form.password, form.confirm);
+      } else if (isSignup) {
+        session = await api.signup(form.username, form.email, form.password, form.confirm);
+      } else if (isSeller) {
+        session = await api.sellerLogin(form.username, form.password);
+      } else if (isAdmin) {
+        session = await api.adminLogin(form.username, form.password);
+      } else {
+        session = await api.login(form.username, form.password);
+      }
       onSession(session);
       navigate(landingPath(session));
     } catch (err) {
@@ -146,11 +169,14 @@ export default function AuthPage({ mode, onSession }) {
             </button>
           </form>
           <div className="auth-links">
-            {!isRegistration && !isAdmin && !isSeller && <Link to="/signup">Create account</Link>}
-            {isRegistration && <Link to={isSellerSignup ? "/seller-login" : "/login"}>Use existing account</Link>}
-            {!isAdmin && !isSeller && !isSellerSignup && <Link to="/admin-login">Admin login</Link>}
-            {!isSeller && !isSellerSignup && <Link to="/seller-login">Seller login</Link>}
+            {!isRegistration && !isAdmin && !isSeller && !isDelivery && <Link to="/signup">Create account</Link>}
+            {isRegistration && <Link to={isDeliverySignup ? "/delivery-login" : isSellerSignup ? "/seller-login" : "/login"}>Use existing account</Link>}
+            {!isAdmin && !isSeller && !isSellerSignup && !isDelivery && !isDeliverySignup && <Link to="/admin-login">Admin login</Link>}
+            {!isSeller && !isSellerSignup && !isDelivery && !isDeliverySignup && <Link to="/seller-login">Seller login</Link>}
             {isSeller && <Link to="/seller-signup">Create seller account</Link>}
+            {isDelivery && <Link to="/delivery-signup">Create delivery partner account</Link>}
+            {!isDelivery && !isDeliverySignup && <Link to="/delivery-login">Delivery partner login</Link>}
+            {(isDelivery || isDeliverySignup) && <Link to="/login">Customer login</Link>}
             {isAdmin && <Link to="/login">Customer login</Link>}
           </div>
           <Link className="button secondary auth-return" to="/">

@@ -774,6 +774,23 @@ textarea:focus {
   justify-self: start;
 }
 
+.payment-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 18px;
+}
+
+.payment-history-heading p {
+  margin: 0;
+  color: #68655f;
+}
+
+@media (max-width: 640px) {
+  .payment-history-heading { align-items: flex-start; flex-direction: column; }
+}
+
 .payment-details {
   display: grid;
   grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);

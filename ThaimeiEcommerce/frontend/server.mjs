@@ -11,7 +11,7 @@ const indexPath = path.join(distDir, "index.html");
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || "0.0.0.0";
 const apiProxyTarget = normalizeBase(process.env.API_PROXY_TARGET);
-const apiPrefixes = ["/customers", "/Cart", "/payment", "/admin/api", "/sellers"];
+const apiPrefixes = ["/customers", "/Cart", "/payment", "/admin/api", "/sellers", "/deliveryPartner"];
 
 const mimeTypes = new Map([
   [".css", "text/css; charset=utf-8"],

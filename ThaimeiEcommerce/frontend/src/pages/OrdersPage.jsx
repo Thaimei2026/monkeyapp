@@ -3,7 +3,7 @@ import { ArrowRight, PackageCheck, RotateCcw, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const CANCELLABLE_STATUSES = new Set(["PENDING", "PLACED", "CONFIRMED", "PACKED"]);
 
 function formatPrice(value) {
@@ -13,10 +13,11 @@ function formatPrice(value) {
 export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
+
   const [busyOrderId, setBusyOrderId] = useState(null);
   const [busyItemId, setBusyItemId] = useState(null);
-  const [notice, setNotice] = useState("");
+
 
   const loadOrders = useCallback(async () => {
     setError("");

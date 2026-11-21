@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CreditCard, Minus, Plus, ShoppingCart } from "lucide-react";
 import PaymentCheckout from "../components/PaymentCheckout";
-import { api, paymentIntentIdFromClientSecret } from "../lib/api";
+import { api, paymentIntentIdFromClientSecret, rememberRecentPaymentId } from "../lib/api";
 import { ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import { productImage } from "./ProductsPage";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 export default function ProductDetailPage({ session }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -13,8 +13,7 @@ export default function ProductDetailPage({ session }) {
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState("");
   const [checkoutSession, setCheckoutSession] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     const productId = Number(id);
@@ -64,9 +63,12 @@ export default function ProductDetailPage({ session }) {
         throw new Error("Checkout did not return a payment client secret.");
       }
 
+      const paymentId = paymentIntentIdFromClientSecret(clientSecret);
+      rememberRecentPaymentId(paymentId);
+
       setCheckoutSession({
         clientSecret,
-        paymentId: paymentIntentIdFromClientSecret(clientSecret),
+        paymentId,
         amountLabel: `Rs. ${(Number(product.price || 0) * quantity).toFixed(2)}`
       });
       setNotice("Order created. Complete the payment to confirm it.");

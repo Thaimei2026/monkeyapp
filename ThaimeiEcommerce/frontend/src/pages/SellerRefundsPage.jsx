@@ -1,9 +1,9 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardList, RefreshCw } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import SellerSectionNav from "../components/SellerSectionNav";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 function money(value) {
   const amount = Number(value);
   return value === null || value === undefined || value === "" || Number.isNaN(amount)
@@ -21,8 +21,7 @@ export default function SellerRefundsPage() {
   const [refunds, setRefunds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => { loadRefunds(); }, []);
 

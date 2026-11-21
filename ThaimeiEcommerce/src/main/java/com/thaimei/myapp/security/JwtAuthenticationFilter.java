@@ -27,7 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         @NonNull HttpServletResponse response,@NonNull FilterChain filterChain) throws ServletException, IOException {
         final  String  authHeader = request.getHeader("Authorization");
         String path=request.getServletPath();
-        if(path.equals("/customers/signup")||path.equals("/customers/login")||path.equals("/admin/api/adminLogin")||path.equals("/sellers/sellerLogin")||path.startsWith("/sellers/sellerRegistration")) {
+        if(path.equals("/customers/signup")||path.equals("/customers/login")||path.equals("/admin/api/adminLogin")||path.equals("/sellers/sellerLogin")||path.startsWith("/sellers/sellerRegistration") || path.equals("/deliveryPartner/login") || path.equals("/deliveryPartner/registration")) {
             filterChain.doFilter(request, response);
             return;
         }

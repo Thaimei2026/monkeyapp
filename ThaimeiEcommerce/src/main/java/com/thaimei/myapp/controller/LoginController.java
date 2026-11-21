@@ -12,8 +12,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import com.thaimei.myapp.repository.UserRepository;
 import com.thaimei.myapp.security.CustomUserDetails;
 import jakarta.validation.Valid;
 
@@ -24,7 +24,9 @@ import jakarta.validation.Valid;
 public class LoginController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
-    public LoginController(AuthenticationManager authenticationManager, JwtUtil jwtUtil, UserRepository userRepository) {
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
+    public LoginController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
     }
@@ -42,7 +44,7 @@ public class LoginController {
         } catch(AuthenticationException e) {
             throw new AppException("Invalid username or password",  401);
         }
-        //getAuthorities(), a method of authentication, which is built using the data from the CustomUserDetails(), it holds a lit of simpleGrantedAuthorities 
+        //getAuthorities(), a method of authentication, which is built using the data from the CustomUserDetails(), it holds a list of simpleGrantedAuthorities 
         // getauthority(), this is method of GrantedAuthorities which is implemented by simpleGrantedAuthorities, it returns the actual String (ROLE), it unwraps the role from the object.
         boolean isCustomer = authentication.getAuthorities().stream()
         .anyMatch(a-> a.getAuthority().equals("ROLE_CUSTOMER"));
@@ -53,10 +55,9 @@ public class LoginController {
         //casting of return type 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         Long userId=userDetails.getId();
-        String token=jwtUtil.generateToken(String.valueOf(userId), 3600000L);
+        String token=jwtUtil.generateToken(String.valueOf(userId), jwtExpiration);
         return ResponseEntity.ok(new JwtResponse(token, authentication.getName()));
     }  
-
     
     }
     

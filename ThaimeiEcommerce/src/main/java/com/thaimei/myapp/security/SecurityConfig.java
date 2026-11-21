@@ -49,8 +49,10 @@ public class SecurityConfig {
         .requestMatchers("/admin/api/adminlogin").permitAll()
         .requestMatchers("/payment/webhook").permitAll()
         .requestMatchers("/sellers/sellerLogin","/sellers/registration").permitAll()
+        .requestMatchers("/deliveryPartner/registration","/deliveryPartner/login").permitAll()
         .requestMatchers("/admin/**").hasRole("ADMIN")
         .requestMatchers("/sellers/**").hasRole("SELLER")
+        .requestMatchers("/deliveryPartner/**").hasRole("DELIVERY_PARTNER")
         .anyRequest().authenticated());
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class); 
     return http.build();

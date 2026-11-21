@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const userStatusOptions = ["ACTIVE", "DEACTIVATED", "DELETED"];
 const storeStatusOptions = ["ACCEPTED", "PENDING", "REJECTED"];
 const productStatusOptions = ["ACTIVE", "DISABLED"];
@@ -129,8 +129,7 @@ export default function AdminPage() {
   const [refundsLoading, setRefundsLoading] = useState(false);
   const [savingRefundId, setSavingRefundId] = useState(null);
 
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   const selectedSeller = useMemo(
     () => sellers.find((seller) => String(userId(seller)) === String(selectedSellerId)),

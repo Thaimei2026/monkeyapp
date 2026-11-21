@@ -3,6 +3,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import com.thaimei.myapp.service.RegistrationService;
@@ -23,6 +24,8 @@ public class AdminRegistration {
     private final RegistrationService registrationService;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
     public AdminRegistration(RegistrationService registrationService, JwtUtil jwtUtil, AuthenticationManager authenticationManager) {
         this.registrationService= registrationService;
         this.jwtUtil = jwtUtil;
@@ -38,7 +41,7 @@ public class AdminRegistration {
             );
             CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
             Long userId = userDetails.getId();
-            String token=jwtUtil.generateToken(String.valueOf(userId),  3600000L);
+            String token=jwtUtil.generateToken(String.valueOf(userId),  jwtExpiration);
             return ResponseEntity.ok(new JwtResponse(token, adDto.getUsername()));
     }
     

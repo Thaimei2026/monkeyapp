@@ -4,7 +4,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { AlertTriangle, CheckCircle2, CreditCard, ExternalLink, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api, paymentIntentIdFromClientSecret } from "../lib/api";
-
+import { useExclusiveFeedback } from "./StateBlocks";
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || import.meta.env.STRIPE_PUBLISHABLE_KEY || "";
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
@@ -62,8 +62,7 @@ function CheckoutForm({ paymentId, onPaid, onCancel }) {
   const completedPaymentId = useRef("");
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
   const [paymentRecord, setPaymentRecord] = useState(null);
 
   async function fetchPayment(nextPaymentId) {

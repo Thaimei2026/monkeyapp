@@ -1,11 +1,14 @@
 const SESSION_KEY = "thaimei.session";
+const RECENT_PAYMENT_KEY = "thaimei.recentPayment";
+const RECENT_PAYMENT_TTL_MS = 60 * 60 * 1000;
 const ORDER_API_BASE = "/customers";
 const API_BASE_URL = normalizeApiBase(import.meta.env.VITE_API_BASE_URL);
 
 export const ROLES = {
   CUSTOMER: "CUSTOMER",
   SELLER: "SELLER",
-  ADMIN: "ADMIN"
+  ADMIN: "ADMIN",
+  DELIVERY_PARTNER: "DELIVERY_PARTNER"
 };
 
 export function loadSession() {
@@ -39,12 +42,47 @@ export function landingPath(session) {
   const role = sessionRole(session);
   if (role === ROLES.ADMIN) return "/admin";
   if (role === ROLES.SELLER) return "/seller";
+  if (role === ROLES.DELIVERY_PARTNER) return "/delivery";
   return "/products";
 }
 
 export function paymentIntentIdFromClientSecret(clientSecret) {
   const [paymentIntentId] = String(clientSecret || "").split("_secret_");
   return paymentIntentId?.startsWith("pi_") ? paymentIntentId : "";
+}
+
+function recentPaymentStorageKey() {
+  const session = loadSession();
+  const owner = session?.userId || session?.id || session?.username || session?.email || "guest";
+  return `${RECENT_PAYMENT_KEY}.${String(owner).toLowerCase()}`;
+}
+
+export function rememberRecentPaymentId(paymentId) {
+  const id = String(paymentId || "").trim();
+  if (!id) return;
+  try {
+    localStorage.setItem(recentPaymentStorageKey(), JSON.stringify({ id, createdAt: Date.now() }));
+  } catch {
+    // Payment status can still be opened from Stripe's return URL if storage is unavailable.
+  }
+}
+
+export function loadRecentPayment() {
+  const key = recentPaymentStorageKey();
+  try {
+    const recent = JSON.parse(localStorage.getItem(key) || "null");
+    if (!recent?.id || !Number.isFinite(recent.createdAt) || Date.now() - recent.createdAt >= RECENT_PAYMENT_TTL_MS) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return { id: recent.id, expiresAt: recent.createdAt + RECENT_PAYMENT_TTL_MS };
+  } catch {
+    return null;
+  }
+}
+
+export function loadRecentPaymentId() {
+  return loadRecentPayment()?.id || "";
 }
 
 function normalizeSession(session) {
@@ -304,6 +342,28 @@ export const api = {
       body: JSON.stringify({ username, email, password, confirmpassword })
     });
     const session = { ...data, role: ROLES.SELLER };
+    saveSession(session);
+    return session;
+  },
+
+  async deliveryPartnerLogin(username, password) {
+    const data = await request("/deliveryPartner/login", {
+      method: "POST",
+      auth: false,
+      body: JSON.stringify({ username, password })
+    });
+    const session = { ...data, role: ROLES.DELIVERY_PARTNER };
+    saveSession(session);
+    return session;
+  },
+
+  async deliveryPartnerSignup(username, email, password, confirmpassword) {
+    const data = await request("/deliveryPartner/registration", {
+      method: "POST",
+      auth: false,
+      body: JSON.stringify({ username, email, password, confirmpassword })
+    });
+    const session = { ...data, role: ROLES.DELIVERY_PARTNER };
     saveSession(session);
     return session;
   },

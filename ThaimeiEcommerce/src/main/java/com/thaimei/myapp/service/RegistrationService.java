@@ -48,4 +48,9 @@ public class RegistrationService {
         validateUser(dto);
         userService.save(BuildUser(dto, RoleEnum.ADMIN));
     }
+
+    public void registerDeliveryPartner(UserRegistrationDto dto) {
+        validateUser(dto);
+        userService.save(BuildUser(dto, RoleEnum.DELIVERY_PARTNER));
+    }
 }

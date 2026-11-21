@@ -6,6 +6,7 @@ export default function AppShell({ session, onLogout }) {
   const isAdmin = hasRole(session, ROLES.ADMIN);
   const isSeller = hasRole(session, ROLES.SELLER);
   const isCustomer = hasRole(session, ROLES.CUSTOMER);
+  const isDeliveryPartner = hasRole(session, ROLES.DELIVERY_PARTNER);
   const displayName = session?.username || session?.userName || "Account";
 
   function logout() {
@@ -30,11 +31,12 @@ export default function AppShell({ session, onLogout }) {
           </>}
           {session && !isAdmin && <NavLink to="/profile">Profile</NavLink>}
           {isSeller && <NavLink to="/seller" end>Seller</NavLink>}
+          {isDeliveryPartner && <NavLink to="/delivery" end>Delivery partner</NavLink>}
           {isAdmin && <><NavLink to="/admin">Admin</NavLink><NavLink to="/admin/register">Add admin</NavLink></>}
         </nav>
         {session ? (
           <div className="account-actions">
-            <Link className="account-chip" to={isAdmin ? "/admin" : isSeller ? "/seller" : "/profile"} title="Open workspace">
+            <Link className="account-chip" to={isAdmin ? "/admin" : isSeller ? "/seller" : isDeliveryPartner ? "/delivery" : "/profile"} title="Open workspace">
               <span>{displayName.charAt(0).toUpperCase()}</span><strong>{displayName}</strong>
             </Link>
             <button className="icon-button signout-button" type="button" onClick={logout} title="Sign out" aria-label="Sign out">↪</button>
@@ -49,7 +51,7 @@ export default function AppShell({ session, onLogout }) {
         </div>
         {session && <div className="footer-links">
           <div><span>Marketplace</span><Link to="/products">Browse Products</Link>{isCustomer && <Link to="/orders">Your orders</Link>}</div>
-          <div><span>Account</span><Link to={isSeller ? "/seller" : isAdmin ? "/admin" : "/profile"}>Your workspace</Link>{isCustomer && <Link to="/payments">Payment status</Link>}</div>
+          <div><span>Account</span><Link to={isSeller ? "/seller" : isAdmin ? "/admin" : isDeliveryPartner ? "/delivery" : "/profile"}>Your workspace</Link>{isCustomer && <Link to="/payments">Payment status</Link>}</div>
         </div>}
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Thaimei</span></div>
       </footer>

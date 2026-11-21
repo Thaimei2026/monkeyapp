@@ -41,7 +41,6 @@ public class Orders {
     @JoinColumn(name ="user_id",nullable = false)
     private User user;
 
-    
     @ManyToOne
     @JoinColumn(name = "store_id", nullable = false)
     private StoreModel store;

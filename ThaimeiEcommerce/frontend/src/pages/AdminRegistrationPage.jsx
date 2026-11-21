@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ShieldPlus } from "lucide-react";
 import { api } from "../lib/api";
 import { ErrorBanner } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const initialForm = {
   adminname: "",
   adminemail: "",
@@ -13,8 +13,7 @@ const initialForm = {
 export default function AdminRegistrationPage() {
   const [form, setForm] = useState(initialForm);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   function update(key, value) {
     setForm((current) => ({ ...current, [key]: value }));

@@ -3,7 +3,7 @@ import { Boxes, PackagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import SellerSectionNav from "../components/SellerSectionNav";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const categories = ["T_SHIRTS", "HOODIES", "PANTS", "SHOES", "JACKETS"];
 const colors = ["RED", "BLUE", "GREY", "YELLOW", "BLACK", "WHITE"];
 const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
@@ -55,8 +55,7 @@ export default function SellerProductsPage() {
   const [busyProduct, setBusyProduct] = useState(false);
   const [busyDelete, setBusyDelete] = useState(false);
   const [restockingProductId, setRestockingProductId] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     loadSellerProducts();

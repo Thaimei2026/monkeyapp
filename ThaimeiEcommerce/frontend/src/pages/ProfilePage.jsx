@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MapPin, Save, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
 import { ErrorBanner, LoadingBlock } from "../components/StateBlocks";
-
+import { useExclusiveFeedback } from "../components/StateBlocks";
 const emptyProfile = {
   fullname: "",
   phone: "",
@@ -18,8 +18,7 @@ const emptyProfile = {
 export default function ProfilePage() {
   const [profile, setProfile] = useState(emptyProfile);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     api
