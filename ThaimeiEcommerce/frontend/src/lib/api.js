@@ -368,6 +368,9 @@ export const api = {
     return session;
   },
 
+  deliveryAvailableOrders: () => request("/deliveryPartner/orders"),
+  acceptDeliveryOrder: (orderId) => request(`/deliveryPartner/${orderId}/accept`, { method: "POST" }),
+
   adminRegister: (adminname, adminemail, adminpassword, adminconfirmpassword) =>
     request("/admin/api/register", {
       method: "POST",

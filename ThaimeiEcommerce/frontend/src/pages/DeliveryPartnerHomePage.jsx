@@ -1,20 +1,101 @@
-import { Bike, ClipboardCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Bike, PackageCheck, RefreshCw } from "lucide-react";
+import { api } from "../lib/api";
+import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 
 export default function DeliveryPartnerHomePage({ session }) {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [acceptingId, setAcceptingId] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadOrders = useCallback(async () => {
+    setError("");
+    setLoading(true);
+    try {
+      const data = await api.deliveryAvailableOrders();
+      setOrders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Available pickups could not load");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadOrders(); }, [loadOrders]);
+
+  async function acceptOrder(order) {
+    setError("");
+    setNotice("");
+    setAcceptingId(order.id);
+    try {
+      await api.acceptDeliveryOrder(order.id);
+      setOrders((current) => current.filter((item) => String(item.id) !== String(order.id)));
+      setNotice(`Order #${order.id} is now assigned to you.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Order could not be accepted");
+      await loadOrders();
+    } finally {
+      setAcceptingId(null);
+    }
+  }
+
   return (
-    <main className="page narrow">
+    <main className="page">
       <div className="page-heading">
         <div>
           <span className="pill">Delivery partner</span>
           <h1>Welcome, {session?.username || "delivery partner"}</h1>
-          <p className="page-subtitle">Your delivery partner account is ready.</p>
+          <p className="page-subtitle">Review packed orders and accept a pickup to start your delivery.</p>
         </div>
-        <Bike size={30} />
+        <div className="delivery-page-actions">
+          <Bike size={28} />
+          <button className="icon-button" type="button" onClick={loadOrders} title="Refresh available pickups" disabled={loading}>
+            <RefreshCw size={18} />
+          </button>
+        </div>
       </div>
-      <section className="empty-state">
-        <ClipboardCheck size={28} />
-        <h2>You’re signed in</h2>
-        <p>There are no delivery task screens available yet.</p>
+      {error && <ErrorBanner message={error} />}
+      {notice && <div className="banner success" role="status">{notice}</div>}
+      <section className="pickup-panel" aria-labelledby="delivery-pickups-title">
+        <div className="pickup-panel-heading">
+          <div className="form-heading">
+            <PackageCheck size={22} />
+            <div>
+              <h2 id="delivery-pickups-title">Available pickups</h2>
+              <p>Packed orders waiting for a delivery partner.</p>
+            </div>
+          </div>
+          <span className="pickup-count">{orders.length} available</span>
+        </div>
+        {loading ? <LoadingBlock label="Loading available pickups" /> : !orders.length ? (
+          <EmptyState title="No pickups available" text="New packed orders will show up here." />
+        ) : (
+          <div className="pickup-list">
+            {orders.map((order) => {
+              const isAccepting = String(acceptingId) === String(order.id);
+              return (
+                <article className="pickup-card" key={order.id}>
+                  <div className="pickup-card-main">
+                    <div className="pickup-card-title">
+                      <strong>Order #{order.id}</strong>
+                      <span className="status status-packed">{String(order.status || "PACKED").replaceAll("_", " ")}</span>
+                    </div>
+                    <span className="pickup-store">{order.storeName || "Store pickup"}</span>
+                    <span className="pickup-items">{order.itemCount ?? 0} {Number(order.itemCount) === 1 ? "item" : "items"}</span>
+                  </div>
+                  <div className="pickup-card-action">
+                    <strong>Rs. {Number(order.deliveryFee || 0).toFixed(2)} fee</strong>
+                    <button className="button compact" type="button" onClick={() => acceptOrder(order)} disabled={isAccepting || !order.id}>
+                      {isAccepting ? "Accepting…" : "Accept pickup"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </main>
   );

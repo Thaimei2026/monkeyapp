@@ -8,12 +8,15 @@ import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import com.thaimei.myapp.enums.OrderStatusEnum;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+
 import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -59,5 +62,14 @@ public class Orders {
     private Payment payment;
 
     private LocalDateTime deliveredAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name= "delivery_partner_id", nullable= true)
+    private User deliveryPartner;
+
+    // @Version is optimistic locking. It stops two updates from silently overwriting each other.
+    // Hibernate adds 1 to version on every update, and every update includes the version.
+    @Version 
+    private Long Version;
 
 }

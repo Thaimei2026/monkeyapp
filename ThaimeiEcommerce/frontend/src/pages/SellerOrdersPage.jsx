@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClipboardList, RefreshCw } from "lucide-react";
+import { ClipboardList, PackageCheck, RefreshCw } from "lucide-react";
 import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import SellerSectionNav from "../components/SellerSectionNav";
@@ -154,6 +154,8 @@ export default function SellerOrdersPage() {
     }
   }
 
+  const packedOrders = orders.filter((order) => orderStatus(order) === "PACKED");
+
   return (
     <main className="page seller-orders-page">
       <div className="page-heading">
@@ -173,6 +175,45 @@ export default function SellerOrdersPage() {
 
       {error && <ErrorBanner message={error} />}
       {notice && <div className="banner success">{notice}</div>}
+
+      <section className="pickup-panel" aria-labelledby="pickup-title">
+        <div className="pickup-panel-heading">
+          <div className="form-heading">
+            <PackageCheck size={22} />
+            <div>
+              <h2 id="pickup-title">Ready for pickup</h2>
+              <p>Packed orders are available for a delivery partner to accept.</p>
+            </div>
+          </div>
+          <span className="pickup-count">{packedOrders.length} packed</span>
+        </div>
+        {ordersLoading ? <LoadingBlock label="Checking packed orders" /> : !packedOrders.length ? (
+          <EmptyState title="No packed orders" text="Orders marked packed from your stores will appear here." />
+        ) : (
+          <div className="pickup-list">
+            {packedOrders.map((order) => {
+              const id = orderId(order);
+              const items = orderItems(order);
+              return (
+                <article className="pickup-card" key={id}>
+                  <div className="pickup-card-main">
+                    <div className="pickup-card-title">
+                      <strong>Order #{id ?? "-"}</strong>
+                      <span className="status status-packed">Packed</span>
+                    </div>
+                    <span className="pickup-store">{order.storeName || order.store?.storeName || "Store pickup"}</span>
+                    <span className="pickup-items">{items.length ? items.map((item) => `${item.name}${item.quantity == null ? "" : ` Ã— ${item.quantity}`}`).join(", ") : "Product details unavailable"}</span>
+                  </div>
+                  <div className="pickup-card-action">
+                    <strong>{money(order.totalPrice)}</strong>
+                    <span className="pickup-waiting">Awaiting delivery partner</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="table-wrap seller-orders-table seller-orders-page-table">
         <div className="table-title seller-orders-title">
