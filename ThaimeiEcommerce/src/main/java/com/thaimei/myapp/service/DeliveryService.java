@@ -1,6 +1,7 @@
 package com.thaimei.myapp.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +55,24 @@ public class DeliveryService {
         }
         order.setDeliveryPartner(partner);
         order.setStatus(OrderStatusEnum.ASSIGNED);
+    }
+
+    @Transactional
+    public void updateStatus(Long orderId, OrderStatusEnum next, User partner) {
+        Orders order = orderRepo.findById(orderId)
+        .orElseThrow(() -> new ResourceNotFoundException("order not found "));
+
+        if(order.getDeliveryPartner()== null || !order.getDeliveryPartner().getId().equals(partner.getId())) {
+            throw new AppException("Not your delivery", 403);
+        }
+
+        if(NEXT.get(order.getStatus()) != next) {
+            throw new AppException("cannot change status from " + order.getStatus() + "to" + next, 400);
+        }
+        order.setStatus(next);
+        if(next == OrderStatusEnum.DELIVERED) {
+            order.setDeliveredAt(LocalDateTime.now());
+        }
     }
 
     

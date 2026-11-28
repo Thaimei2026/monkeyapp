@@ -370,6 +370,8 @@ export const api = {
 
   deliveryAvailableOrders: () => request("/deliveryPartner/orders"),
   acceptDeliveryOrder: (orderId) => request(`/deliveryPartner/${orderId}/accept`, { method: "POST" }),
+  updateDeliveryOrderStatus: (orderId, status) =>
+    request(`/deliveryPartner/${orderId}/status?${new URLSearchParams({ status })}`, { method: "PATCH" }),
 
   adminRegister: (adminname, adminemail, adminpassword, adminconfirmpassword) =>
     request("/admin/api/register", {
