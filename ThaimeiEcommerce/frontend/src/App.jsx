@@ -7,6 +7,7 @@ import AdminPage from "./pages/AdminPage";
 import AdminRegistrationPage from "./pages/AdminRegistrationPage";
 import AuthPage from "./pages/AuthPage";
 import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import HomePage from "./pages/HomePage";
 import OrdersPage from "./pages/OrdersPage";
 import PaymentsPage from "./pages/PaymentsPage";
@@ -32,6 +33,14 @@ export default function App() {
         <Route path="/" element={<HomePage session={session} />} />
         <Route path="/products" element={<ProductsPage session={session} />} />
         <Route path="/products/:id" element={<ProductDetailPage session={session} />} />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute session={session}>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/cart"
           element={

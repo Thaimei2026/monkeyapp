@@ -1,24 +1,22 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CreditCard, Minus, Plus, ShoppingCart } from "lucide-react";
-import PaymentCheckout from "../components/PaymentCheckout";
 import { api, paymentIntentIdFromClientSecret, rememberRecentPaymentId } from "../lib/api";
 import { ErrorBanner, LoadingBlock } from "../components/StateBlocks";
 import { productImage } from "./ProductsPage";
 import { useExclusiveFeedback } from "../components/StateBlocks";
 export default function ProductDetailPage({ session }) {
+  const navigate = useNavigate();
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState("");
-  const [checkoutSession, setCheckoutSession] = useState(null);
   const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
   useEffect(() => {
     const productId = Number(id);
     if (!productId) return;
-    setCheckoutSession(null);
     loadProduct(productId);
   }, [id]);
 
@@ -66,12 +64,16 @@ export default function ProductDetailPage({ session }) {
       const paymentId = paymentIntentIdFromClientSecret(clientSecret);
       rememberRecentPaymentId(paymentId);
 
-      setCheckoutSession({
-        clientSecret,
-        paymentId,
-        amountLabel: `Rs. ${(Number(product.price || 0) * quantity).toFixed(2)}`
+      navigate("/checkout", {
+        state: {
+          checkoutSession: {
+            clientSecret,
+            paymentId,
+            amountLabel: `Rs. ${(Number(product.price || 0) * quantity).toFixed(2)}`
+          },
+          source: "buy-now"
+        }
       });
-      setNotice("Order created. Complete the payment to confirm it.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Order could not be placed");
     } finally {
@@ -81,21 +83,6 @@ export default function ProductDetailPage({ session }) {
 
   function changeQuantity(nextQuantity) {
     setQuantity(nextQuantity);
-    setCheckoutSession(null);
-  }
-
-  function handlePaymentComplete({ payment, hasFailedOrders }) {
-    setNotice(
-      hasFailedOrders
-        ? "Payment succeeded, but the order could not be fulfilled. Review the payment status for details."
-        : payment
-          ? "Payment confirmed and recorded."
-          : "Payment confirmed. Payment status will update after the webhook."
-    );
-    const productId = Number(id);
-    if (productId) {
-      loadProduct(productId);
-    }
   }
 
   const maxQuantity = Math.max(1, Number(product?.quantity || 1));
@@ -142,15 +129,6 @@ export default function ProductDetailPage({ session }) {
                   {busyAction === "buy" ? "Placing..." : "Buy now"}
                 </button>
               </div>
-            )}
-            {checkoutSession && (
-              <PaymentCheckout
-                clientSecret={checkoutSession.clientSecret}
-                intentId={checkoutSession.paymentId}
-                amountLabel={checkoutSession.amountLabel}
-                onPaid={handlePaymentComplete}
-                onCancel={() => setCheckoutSession(null)}
-              />
             )}
           </div>
         </section>

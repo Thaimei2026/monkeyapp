@@ -57,4 +57,21 @@ public class StoreModel {
 
     @Enumerated(EnumType.STRING)
     private OpenCloseStore openCloseStore = OpenCloseStore.CLOSED;
+
+    @Column(nullable = false)
+    private String formattedAddress;
+
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private String state;
+
+    @Column(nullable = false)
+    private String pincode;
+
+    @Column (nullable = false)
+    private String addressLine;
+
+    private String landmark;
 }
