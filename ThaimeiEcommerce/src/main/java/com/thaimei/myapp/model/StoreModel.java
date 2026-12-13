@@ -47,7 +47,7 @@ public class StoreModel {
     @Enumerated(EnumType.STRING) 
     private StoreStatus storeStatus = StoreStatus.PENDING;
 
-    // coordinates will be hardcoded for now later geocoding will be implemented
+
     private Double longitude;
     
     private Double latitude;

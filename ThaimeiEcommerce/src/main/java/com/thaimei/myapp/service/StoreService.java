@@ -44,8 +44,6 @@ public class StoreService {
         store.setStoreName(storeDto.getStoreName().trim());
         store.setBusinessType(storeDto.getBusinessType());
         store.setStoreStatus(StoreStatus.PENDING);
-        store.setLatitude(storeDto.getLatitude());
-        store.setLongitude(storeDto.getLongitude());
         store.setUser(user);
         storeRepo.save(store);
     }
