@@ -481,6 +481,8 @@ export const api = {
       body: JSON.stringify({ userStatus })
     }),
   sellerStores: () => request("/sellers/getStoresForSeller"),
+  reverseGeocode: (latitude, longitude) =>
+    request(`/geocoding/reverse?${new URLSearchParams({ lat: latitude, lon: longitude })}`),
   createSellerStore: (store) =>
     request("/sellers/addBusiness", {
       method: "POST",
@@ -490,6 +492,15 @@ export const api = {
     request(`/sellers/openStore/${storeId}`, {
       method: "PATCH",
       body: JSON.stringify({ openCloseStore })
+    }),
+  updateSellerStoreLocation: (storeId, location) =>
+    request(`/sellers/storeLoc/${storeId}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        ...location,
+        latitude: location.latitude === "" || location.latitude == null ? null : Number(location.latitude),
+        longitude: location.longitude === "" || location.longitude == null ? null : Number(location.longitude)
+      })
     }),
   sellerOrdersSlice: (page = 0, size = 20) => request(pagedPath("/sellers/orders", page, size)).then(slicePayload),
   sellerRefunds: () => request("/sellers/refunds"),

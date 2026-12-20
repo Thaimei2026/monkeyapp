@@ -21,4 +21,6 @@ public class StoresDto {
     private List<ProductDto> products;
 
     private OpenCloseStore openCloseStore;
+
+    private String formattedAddress; 
 }

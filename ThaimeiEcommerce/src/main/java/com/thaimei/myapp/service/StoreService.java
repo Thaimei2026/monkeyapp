@@ -14,6 +14,7 @@ import com.thaimei.myapp.dto.sellersDto.UpdateStoreLoc;
 
 import org.modelmapper.ModelMapper;
 
+import com.thaimei.myapp.dto.Coordinates;
 import com.thaimei.myapp.dto.UserStoreDto;
 import com.thaimei.myapp.dto.adminDto.AdminStoreApprovalDto;
 import com.thaimei.myapp.error.AppException;
@@ -26,11 +27,13 @@ public class StoreService {
     private final StoreRepo storeRepo;
     private final ModelMapper modelMapper;
     private final UserRepository userRepository;
+    private final GeocodingService geocodingService;
 
-    public StoreService(StoreRepo storeRepo, ModelMapper modelMapper, UserRepository userRepository) {
+    public StoreService(StoreRepo storeRepo, ModelMapper modelMapper, UserRepository userRepository, GeocodingService geocodingService) {
         this.storeRepo = storeRepo;
         this.modelMapper = modelMapper;
         this.userRepository = userRepository;
+        this.geocodingService = geocodingService;
     }
 
     public void saveStore(RegisterStoreDto storeDto, User user) {
@@ -40,11 +43,38 @@ public class StoreService {
             throw new AppException("store already exists", 409);
         }
 
+        // pull the adress from the dto, we need it to send it to Nominatim.
+        String addressLine = storeDto.getAddressLine().trim();
+        String city = storeDto.getCity().trim();
+        String state = storeDto.getState().trim();
+        String pincode = storeDto.getPincode().trim();
+        String fullAddress = addressLine + ", " + city + ", " + state + ", " + " " + pincode;
+
+        Double lat = storeDto.getLatitude();
+        Double lon = storeDto.getLongitude();
+
+        if(lat == null || lon == null) {
+            Coordinates c = geocodingService.forwardGeocode(fullAddress);
+            lat = c.latitude();
+            lon = c.longitude();
+        }
+
         StoreModel store = new StoreModel();
         store.setStoreName(storeDto.getStoreName().trim());
         store.setBusinessType(storeDto.getBusinessType());
         store.setStoreStatus(StoreStatus.PENDING);
         store.setUser(user);
+        
+
+        store.setAddressLine(addressLine);
+        store.setLandmark(storeDto.getLandmark());
+        store.setCity(city);
+        store.setState(state);
+        store.setPincode(pincode);
+        store.setFormattedAddress(fullAddress);
+        store.setLatitude(lat);
+        store.setLongitude(lon);
+
         storeRepo.save(store);
     }
 
@@ -108,8 +138,30 @@ public class StoreService {
         if(!store.getUser().getId().equals(userId)) {
             throw new AppException("you don't own this store", 403);
         }
-        store.setLatitude(locDto.getLatitude());
-        store.setLongitude(locDto.getLongitude());
+
+        String addressLine = locDto.getAddressLine().trim();
+        String city = locDto.getCity().trim();
+        String state = locDto.getState().trim();
+        String pincode = locDto.getPincode().trim();
+        String fullAddress = addressLine + ", " + city + ", " + state + ", " + " " + pincode;
+
+        Double lat = locDto.getLatitude();
+        Double lon = locDto.getLongitude();
+
+        if(lat == null || lon == null) {
+            Coordinates c = geocodingService.forwardGeocode(fullAddress);
+            lat = c.latitude();
+            lon = c.longitude();
+        }
+
+        store.setAddressLine(locDto.getAddressLine().trim());
+        store.setLandmark(locDto.getLandmark());
+        store.setCity(locDto.getCity().trim());
+        store.setState(locDto.getState().trim());
+        store.setPincode(locDto.getPincode().trim());
+        store.setFormattedAddress(store.getAddressLine() + ", " + store.getCity() + ", " + store.getState() + ", " + store.getPincode());
+        store.setLatitude(lat);
+        store.setLongitude(lon);
         storeRepo.save(store);
     }
 

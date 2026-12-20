@@ -1,7 +1,10 @@
 package com.thaimei.myapp.service;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import com.thaimei.myapp.dto.AddressResult;
+import com.thaimei.myapp.dto.Coordinates;
+import com.thaimei.myapp.error.ResourceNotFoundException;
 import com.fasterxml.jackson.databind.JsonNode;
 
 @Service 
@@ -24,7 +27,7 @@ public class GeocodingService {
          JsonNode response = restClient.get().uri(url).retrieve().body(JsonNode.class);
 
          if (response ==  null || response.has("error")) {
-            return null;
+            throw new ResourceAccessException("Couldn't find an address for this location. Please enter it manually.");
          }
          // path(): a method on JsonNode that goes into the JSON and returns whatever is stored under that key.
          // why the long chain of path() calls? Because the Nominatim API returns different fields for different types of locations. For example, a city might be stored under "city", but a town might be stored under "town", and a village might be stored under "village". So we check each one in turn, and if none of them exist, we return null.
@@ -36,6 +39,21 @@ public class GeocodingService {
         return new AddressResult(response.path("display_name").asText(), city,
         a.path("state").asText(null),
         a.path("postcode").asText(null));
+    }
+
+    public Coordinates forwardGeocode(String address) {
+        JsonNode response = restClient.get()
+            .uri("https://nominatim.openstreetmap.org/search?q={q}&format=jsonv2&limit=1&countrycodes=in", address)
+            .retrieve()
+            .body(JsonNode.class);
+
+        if (response == null || !response.isArray() || response.isEmpty()) {
+            throw new ResourceNotFoundException("Couldn't locate this address. Please check it.");
+        }
+        // for a text search Nominatim can return several candidates locations, because one text can match more than one place.
+        // Usually Nominatim ranks results by how well they match the text, so the first one is its best so the get(0).
+        JsonNode first = response.get(0);
+        return new Coordinates(first.path("lat").asDouble(), first.path("lon").asDouble());
     }
 
 }
