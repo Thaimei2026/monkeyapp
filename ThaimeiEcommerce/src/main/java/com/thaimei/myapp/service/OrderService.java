@@ -222,11 +222,10 @@ public class OrderService {
     }
 
     @Transactional
-    public List<OrderResponseDto> getOrdersByUserId(User user) {
-        List<Orders> orders=orderRepo.findByUserIdWithItems(user.getId());
-        return orders.stream()
-        .map(this::toOrderDto)
-        .toList();
+    public Slice<OrderResponseDto> getOrdersByUserId(User user, Pageable pageable) {
+        Slice<Orders> orders=orderRepo.findByUserIdWithItems(user.getId(), pageable);
+        return orders
+        .map(this::toOrderDto);
     }
 
     // populate the Order fields 

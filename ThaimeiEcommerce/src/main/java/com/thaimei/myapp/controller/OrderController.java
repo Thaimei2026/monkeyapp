@@ -1,6 +1,7 @@
 package com.thaimei.myapp.controller;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import com.thaimei.myapp.dto.OrderPlaceDto;
 import com.thaimei.myapp.dto.OrderResponseDto;
@@ -14,7 +15,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
-import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +24,10 @@ import com.thaimei.myapp.repository.UserRepository;
 import com.thaimei.myapp.model.User;
 import java.util.Map;
 import com.thaimei.myapp.dto.CancelOrderDto;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageRequest;
 
 
 @RestController
@@ -54,9 +58,10 @@ public class OrderController {
 
     
     @GetMapping("/GetOrder")
-    public ResponseEntity<List<OrderResponseDto>> getOrders(@AuthenticationPrincipal CustomUserDetails principal) {
+    public ResponseEntity<Slice<OrderResponseDto>> getOrders(@AuthenticationPrincipal CustomUserDetails principal, @RequestParam(defaultValue ="0")int page, @RequestParam(defaultValue = "20")int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("creationTime").descending().and(Sort.by("id").descending()));
         User user=principal.getUser();
-        List<OrderResponseDto>orders=orderService.getOrdersByUserId(user);
+        Slice<OrderResponseDto>orders=orderService.getOrdersByUserId(user, pageable);
         return ResponseEntity.ok(orders);
     }
 

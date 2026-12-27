@@ -1251,6 +1251,8 @@ textarea:focus {
 .pickup-card-main { display: grid; gap: 5px; min-width: 0; }
 .pickup-card-title { justify-content: flex-start; }
 .pickup-store { color: #4e493f; font-weight: 750; }
+.pickup-location { display: inline-flex; align-items: center; gap: 6px; color: #746f67; font-size: 13px; }
+.pickup-location svg { flex: 0 0 auto; color: #276a53; }
 .pickup-items { color: #746f67; font-size: 13px; }
 .pickup-card-action { flex: 0 0 auto; }
 .pickup-card-action > strong { white-space: nowrap; }

@@ -368,7 +368,8 @@ export const api = {
     return session;
   },
 
-  deliveryAvailableOrders: () => request("/deliveryPartner/orders"),
+  deliveryAvailableOrders: (page = 0, size = 20) => request(`/deliveryPartner/orders?${new URLSearchParams({ page, size })}`).then(slicePayload),
+  deliveryMyOrders: () => request("/deliveryPartner/Mydeliveries"),
   acceptDeliveryOrder: (orderId) => request(`/deliveryPartner/${orderId}/accept`, { method: "POST" }),
   updateDeliveryOrderStatus: (orderId, status) =>
     request(`/deliveryPartner/${orderId}/status?${new URLSearchParams({ status })}`, { method: "PATCH" }),
@@ -402,7 +403,7 @@ export const api = {
     request(`/Cart/${encodeURIComponent(itemId)}?${new URLSearchParams({ action })}`, {
       method: "PATCH"
     }),
-  orders: () => request(`${ORDER_API_BASE}/GetOrder`),
+  orders: (page = 0, size = 20) => request(pagedPath(`${ORDER_API_BASE}/GetOrder`, page, size)).then(slicePayload),
   cancelOrder: (orderId, itemIds) =>
     request(`${ORDER_API_BASE}/${encodeURIComponent(orderId)}/cancel`, {
       method: "PATCH",

@@ -12,6 +12,8 @@ function formatPrice(value) {
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
+  const [page, setPage] = useState(0);
+  const [pageInfo, setPageInfo] = useState({ first: true, last: true, number: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError, notice, setNotice] = useExclusiveFeedback();
 
@@ -19,17 +21,19 @@ export default function OrdersPage() {
   const [busyItemId, setBusyItemId] = useState(null);
 
 
-  const loadOrders = useCallback(async () => {
+  const loadOrders = useCallback(async (pageToLoad = page) => {
     setError("");
+    setLoading(true);
     try {
-      const data = await api.orders();
-      setOrders(Array.isArray(data) ? data : []);
+      const data = await api.orders(pageToLoad, 20);
+      setOrders(data.content);
+      setPageInfo(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Orders could not load");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     loadOrders();
@@ -170,6 +174,11 @@ export default function OrdersPage() {
           );
         })}
       </section>
+      {!loading && orders.length > 0 && <div className="pager">
+        <button className="button compact" type="button" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={pageInfo.first}>Previous</button>
+        <span>Page {pageInfo.number + 1}</span>
+        <button className="button compact" type="button" onClick={() => setPage((current) => current + 1)} disabled={pageInfo.last}>Next</button>
+      </div>}
     </main>
   );
 }

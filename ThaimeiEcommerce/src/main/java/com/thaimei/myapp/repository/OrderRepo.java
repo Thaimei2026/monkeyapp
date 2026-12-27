@@ -31,12 +31,15 @@ public interface OrderRepo extends JpaRepository<Orders, Long> {
         "LEFT JOIN FETCH oi.product " +
         "WHERE o.user.id = :userId"
     )
-    List<Orders> findByUserIdWithItems(@Param("userId") Long userId);
+    // findByUserIdWithItems: this is a Joined fetch, it fetch user's orders and it's related stuff like orderItems, products..
+    Slice<Orders> findByUserIdWithItems(@Param("userId") Long userId, Pageable pageable);
 
     // It makes the database lock that order’s row while your cancel transaction is running. Anyone else trying to change or lock the same row has to wait until your transaction finishes.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Orders> findByIdAndUser_Id(Long orderId, Long userId);
 
     // pulls a list of orders with packed status and no partner yet (for delivery partners)
-    List<Orders> findByStatusAndDeliveryPartnerIsNull(OrderStatusEnum status);
+    Slice<Orders> findByStatusAndDeliveryPartnerIsNull(OrderStatusEnum status, Pageable pageable);
+
+    List<Orders> findByDeliveryPartnerId(Long partnerUserId);
 }

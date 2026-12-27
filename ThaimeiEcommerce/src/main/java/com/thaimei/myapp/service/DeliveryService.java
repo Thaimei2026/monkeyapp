@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.thaimei.myapp.dto.deliveryPartnerDto.MyDeliveryDto;
 import com.thaimei.myapp.dto.deliveryPartnerDto.OrderDeliveryDto;
 import com.thaimei.myapp.enums.OrderStatusEnum;
 import com.thaimei.myapp.error.AppException;
@@ -16,6 +17,10 @@ import com.thaimei.myapp.model.User;
 import com.thaimei.myapp.repository.OrderRepo;
 
 import jakarta.transaction.Transactional;
+import com.thaimei.myapp.model.StoreModel;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+
 
 @Service
 public class DeliveryService {
@@ -32,17 +37,19 @@ public class DeliveryService {
     } 
 
     @Transactional 
-    public List<OrderDeliveryDto> getAvailable() {
-        return orderRepo.findByStatusAndDeliveryPartnerIsNull(OrderStatusEnum.PACKED).stream()
+    public Slice<OrderDeliveryDto> getAvailable(Pageable pageable) {
+        // this pulls only the orders with  empty deliveryPartners and status == PACKED 
+        return orderRepo.findByStatusAndDeliveryPartnerIsNull(OrderStatusEnum.PACKED, pageable)
         .map(o-> new OrderDeliveryDto(
             o.getId(),
             o.getStatus().name(),
             o.getStore().getStoreName(),
             o.getOrderItems().size(),
+            o.getStore().getPincode(),
+            o.getStore().getCity(),
+            o.getCreationTime(),
             FLAT_FEE
-        ))
-        .toList();
-
+        ));
     }
 
     // delivery partner accepts the pickup.
@@ -75,5 +82,23 @@ public class DeliveryService {
         }
     }
 
-    
+    @Transactional
+    public List<MyDeliveryDto> getMyDeliveries(Long partnerUserId) {
+        return orderRepo.findByDeliveryPartnerId(partnerUserId).stream() 
+        .map(o -> {
+            StoreModel s = o.getStore();
+            return new MyDeliveryDto(
+                o.getId(),
+                o.getStatus().name(),
+                s.getStoreName(),
+                o.getOrderItems().size(),
+                s.getFormattedAddress(),
+                s.getLandmark(),
+                s.getLatitude(),
+                s.getLongitude(),
+                FLAT_FEE
+            );
+        })
+        .toList();
+    }
 }

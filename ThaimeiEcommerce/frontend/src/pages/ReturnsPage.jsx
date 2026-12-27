@@ -32,8 +32,8 @@ export default function ReturnsPage() {
   async function loadPage() {
     setError("");
     setLoading(true);
-    const [ordersResult, refundsResult] = await Promise.allSettled([api.orders(), api.customerRefunds()]);
-    if (ordersResult.status === "fulfilled") setOrders(Array.isArray(ordersResult.value) ? ordersResult.value : []);
+    const [ordersResult, refundsResult] = await Promise.allSettled([api.orders(0, 20), api.customerRefunds()]);
+    if (ordersResult.status === "fulfilled") setOrders(ordersResult.value.content);
     else setError(ordersResult.reason instanceof Error ? ordersResult.reason.message : "Orders could not load");
     if (refundsResult.status === "fulfilled") {
       const data = refundsResult.value;
@@ -55,7 +55,7 @@ export default function ReturnsPage() {
       {loading && <LoadingBlock label="Loading returns and refunds" />}
       {!loading && <>
         <section className="returns-summary-grid">
-          <article><strong>{orders.length}</strong><span>Orders</span></article>
+          <article><strong>{orders.length}</strong><span>Recent orders</span></article>
           <article><strong>{refunds.length}</strong><span>Refund requests</span></article>
           <article><strong>{money(refundTotal)}</strong><span>Requested</span></article>
         </section>
